@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080a12"><title>Nayro vex — Crypto Intelligence</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/lightweight-charts@4.2.2/dist/lightweight-charts.standalone.production.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Orbitron:wght@500;600;700;800&display=swap');
+:root{--bg:#080a12;--panel:#101522;--line:#222b3b;--cyan:#45e6f4;--gold:#d7b56d;--purple:#9c7bff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#17253a 0,transparent 48%),var(--bg);color:#e9eef8;font-family:'IBM Plex Sans Arabic',sans-serif;min-height:100vh}
+.brand{font-family:Orbitron,sans-serif;letter-spacing:.08em}.glow{text-shadow:0 0 22px #45e6f477,0 0 48px #9c7bff44}
+.panel{background:linear-gradient(145deg,#121a29ee,#0d111bee);border:1px solid var(--line);border-radius:18px;box-shadow:0 12px 35px #0005}
+.btn{border:1px solid #3b5367;background:linear-gradient(110deg,#17313b,#171b32);transition:.25s}.btn:hover{transform:translateY(-2px);border-color:var(--cyan);box-shadow:0 0 22px #45e6f422}
+.gold{color:var(--gold)}.cyan{color:var(--cyan)}.muted{color:#8e9bb0}.input{background:#090e18;border:1px solid #29364a;border-radius:10px;color:#eef;padding:10px 12px;outline:none}.input:focus{border-color:var(--cyan);box-shadow:0 0 0 2px #45e6f41c}
+.tab{padding:10px 14px;border-radius:10px;color:#9aa8bd;white-space:nowrap}.tab.active{background:#1a2d3a;color:var(--cyan);border:1px solid #315263}
+table{width:100%;border-collapse:collapse}th,td{padding:11px 9px;border-bottom:1px solid #202a39;text-align:right;font-size:13px}th{color:#8fa0b7;font-weight:500}tr:hover td{background:#ffffff05}
+.pill{font-size:11px;padding:4px 8px;border-radius:99px;background:#152b2c;color:#70e3c0}.negative{color:#ff7f91}.positive{color:#62e2b2}
+#chart{height:390px;width:100%}.hidden-page{display:none}.fade{animation:fade .65s ease both}@keyframes fade{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@media(max-width:640px){#chart{height:300px}.brand{font-size:2.7rem}th,td{padding:9px 6px;font-size:12px}}
+</style></head>
+<body>
+<section id="landing" class="min-h-screen flex items-center justify-center px-5 text-center">
+ <div class="max-w-2xl fade">
+  <div class="text-xs tracking-[.35em] muted mb-5">SPOT MARKET INTELLIGENCE</div>
+  <h1 class="brand text-5xl sm:text-7xl font-extrabold glow mb-5"><span class="text-white">Nayro</span> <span class="cyan">vex</span></h1>
+  <p class="text-slate-300 text-lg mb-3">اقرأ السوق بوضوح، واتخذ قرارك بانضباط.</p>
+  <p class="gold text-sm mb-8">﴿ فَإِذَا عَزَمْتَ فَتَوَكَّلْ عَلَى اللَّهِ ۚ إِنَّ اللَّهَ يُحِبُّ الْمُتَوَكِّلِينَ ﴾ <span class="muted">— آل عمران: 159</span></p>
+  <button id="startBtn" class="btn rounded-xl px-12 py-3 text-lg font-bold cyan">بدء <span class="mr-2">←</span></button>
+  <p class="muted text-xs mt-8">بيانات عامة من Binance · Spot فقط · لا توجد توصيات مضمونة</p>
+ </div>
+</section>
+<main id="dashboard" class="hidden-page max-w-7xl mx-auto px-3 sm:px-6 py-5">
+ <header class="flex flex-wrap items-center justify-between gap-3 mb-6">
+  <div><div class="brand text-2xl"><span>Nayro</span> <span class="cyan">vex</span></div><div class="muted text-xs mt-1">لوحة متابعة وتحليل السوق الفوري</div></div>
+  <div class="flex items-center gap-2 text-xs"><span class="w-2 h-2 rounded-full bg-emerald-400 inline-block" id="liveDot"></span><span id="connection">جارٍ الاتصال بـ Binance...</span><button id="refreshBtn" class="btn rounded-lg px-3 py-2">تحديث ↻</button></div>
+ </header>
+ <nav class="flex gap-2 overflow-x-auto mb-5">
+  <button class="tab active" data-tab="spot">Binance Spot</button><button class="tab" data-tab="alpha">عملات ألفا</button><button class="tab" data-tab="whales">رادار الحيتان</button>
+ </nav>
+ <section id="spot" class="tab-content fade">
+  <div class="grid lg:grid-cols-[.8fr_1.6fr] gap-4">
+   <div class="panel p-4">
+    <div class="flex justify-between items-center mb-3"><h2 class="font-bold">عملات Binance Spot</h2><span class="pill">USDT Markets</span></div>
+    <input id="coinSearch" class="input w-full mb-3" placeholder="ابحث عن عملة مثل BTC أو ETH">
+    <div class="muted text-xs mb-2" id="coinCount">تحميل الأسواق...</div>
+    <div class="overflow-auto max-h-[520px]"><table><thead><tr><th>العملة</th><th>السعر</th><th>24h</th></tr></thead><tbody id="coinRows"><tr><td colspan="3">جارٍ تحميل البيانات...</td></tr></tbody></table></div>
+   </div>
+   <div class="panel p-4 min-w-0">
+    <div class="flex flex-wrap justify-between gap-3 items-center mb-3"><div><div class="muted text-xs">الزوج المحدد</div><h2 id="pairTitle" class="brand text-xl cyan">BTCUSDT</h2></div>
+     <div class="flex gap-2"><select id="interval" class="input"><option>15m</option><option>1h</option><option selected>4h</option><option>1d</option></select><span id="priceNow" class="font-bold">—</span></div></div>
+    <div id="chart"></div>
+    <div class="grid sm:grid-cols-3 gap-2 mt-4">
+     <div class="rounded-xl bg-[#0a111b] p-3"><div class="muted text-xs">الدعم التقريبي</div><div id="support" class="positive font-bold mt-1">—</div></div>
+     <div class="rounded-xl bg-[#0a111b] p-3"><div class="muted text-xs">المقاومة التقريبية</div><div id="resistance" class="negative font-bold mt-1">—</div></div>
+     <div class="rounded-xl bg-[#0a111b] p-3"><div class="muted text-xs">قراءة الخوارزمية</div><div id="signal" class="gold font-bold mt-1">بانتظار البيانات</div></div>
+    </div>
+    <p class="muted text-xs mt-3">المستويات تُستخرج من قمم وقيعان الشموع الأخيرة، وهي مناطق تقديرية وليست إشارات شراء أو بيع مؤكدة.</p>
+   </div>
+  </div>
+ </section>
+ <section id="alpha" class="tab-content hidden-page fade">
+  <div class="rounded-xl border border-amber-500/50 bg-amber-950/40 p-4 mb-4 text-amber-200 font-bold">تنبيه: الدخول في عملات ألفا يكون بمبلغ أقصى 50$ فقط ولا أكثر لإدارة المخاطر</div>
+  <div class="panel p-4"><div class="flex flex-wrap justify-between gap-2 mb-3"><h2 class="font-bold text-lg">رصد ارتفاع حجم التداول المفاجئ</h2><span class="muted text-xs">فحص شموع 1h · أزواج USDT الفورية</span></div>
+   <p class="muted text-xs mb-3">هذه القائمة ترصد نشاط الحجم فقط. لا تتوفر بيانات القيمة السوقية من Binance Public API، لذلك لا نزعم أن كل أصل هنا منخفض القيمة السوقية.</p>
+   <div class="overflow-auto"><table><thead><tr><th>الزوج</th><th>حجم آخر ساعة</th><th>متوسط 20 ساعة</th><th>الارتفاع</th><th>تغير 24h</th></tr></thead><tbody id="alphaRows"><tr><td colspan="5">جارٍ الفحص...</td></tr></tbody></table></div>
+  </div>
+ </section>
+ <section id="whales" class="tab-content hidden-page fade">
+  <div class="panel p-4"><div class="flex flex-wrap justify-between gap-2 mb-3"><h2 class="font-bold text-lg">Whale Radar / Scanner</h2><span class="pill">Volume anomaly scan</span></div>
+   <p class="muted text-xs mb-3">مؤشر نشاط غير اعتيادي مبني على حجم التداول وقيمة التداول وتغير السعر. بيانات السوق العامة لا تكشف هوية الحيتان أو نواياها، ولا يمكنها تأكيد Pump قادم.</p>
+   <div class="overflow-auto"><table><thead><tr><th>الزوج</th><th>قوة النشاط</th><th>مضاعف الحجم</th><th>تغير 1h</th><th>قراءة الرادار</th></tr></thead><tbody id="whaleRows"><tr><td colspan="5">جارٍ الفحص...</td></tr></tbody></table></div>
+  </div>
+ </section>
+ <footer class="text-center muted text-xs py-8">Nayro vex · أداة معلوماتية تعليمية · تداول Spot فقط · DYOR</footer>
+</main>
+<script>
+const API='https://api.binance.com';
+const $=id=>document.getElementById(id);
+let markets=[],selected='BTCUSDT',chart,candleSeries,levels=[],scanTimer;
+const fmt=n=>Number(n).toLocaleString('en-US',{maximumFractionDigits:8});
+const pct=n=>(n>=0?'+':'')+Number(n).toFixed(2)+'%';
+async function api(path){const r=await fetch(API+path);if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}
+function setConnection(ok,msg){$('connection').textContent=msg;$('liveDot').style.background=ok?'#34d399':'#fb7185'}
+function initChart(){if(chart)return;chart=LightweightCharts.createChart($('chart'),{layout:{background:{color:'#0b111c'},textColor:'#9aa9bd'},grid:{vertLines:{color:'#182333'},horzLines:{color:'#182333'}},rightPriceScale:{borderColor:'#263347'},timeScale:{borderColor:'#263347',timeVisible:true},crosshair:{mode:0}});candleSeries=chart.addCandlestickSeries({upColor:'#38d9a9',downColor:'#ff7188',borderUpColor:'#38d9a9',borderDownColor:'#ff7188',wickUpColor:'#38d9a9',wickDownColor:'#ff7188'});new ResizeObserver(()=>chart.applyOptions({width:$('chart').clientWidth})).observe($('chart'))}
+function renderMarkets(){const q=$('coinSearch').value.trim().toUpperCase();const list=markets.filter(x=>x.symbol.includes(q)).slice(0,150);$('coinCount').textContent=`${list.length} زوج معروض من ${markets.length} زوج`; $('coinRows').innerHTML=list.map(x=>`<tr data-symbol="${x.symbol}" class="cursor-pointer"><td class="font-semibold">${x.baseAsset}<div class="muted text-[10px]">${x.symbol}</div></td><td>${fmt(x.lastPrice)}</td><td class="${+x.priceChangePercent>=0?'positive':'negative'}">${pct(x.priceChangePercent)}</td></tr>`).join('')||'<tr><td colspan="3">لا توجد نتائج</td></tr>';document.querySelectorAll('#coinRows tr[data-symbol]').forEach(tr=>tr.onclick=()=>loadPair(tr.dataset.symbol))}
+async function loadMarkets(){try{const [info,tickers]=await Promise.all([api('/api/v3/exchangeInfo'),api('/api/v3/ticker/24hr')]);const valid=new Set(info.symbols.filter(s=>s.status==='TRADING'&&s.quoteAsset==='USDT'&&s.isSpotTradingAllowed).map(s=>s.symbol));markets=tickers.filter(t=>valid.has(t.symbol)).map(t=>({...t,baseAsset:t.symbol.slice(0,-4)})).sort((a,b)=>+b.quoteVolume-+a.quoteVolume);renderMarkets();setConnection(true,'متصل · بيانات Spot حية');}catch(e){setConnection(false,'تعذر الاتصال: '+e.message)}}
+function clusterLevels(candles){const lows=[],highs=[];for(let i=2;i<candles.length-2;i++){const c=candles[i];if(c.low<candles[i-1].low&&c.low<candles[i-2].low&&c.low<candles[i+1].low&&c.low<candles[i+2].low)lows.push(c.low);if(c.high>candles[i-1].high&&c.high>candles[i-2].high&&c.high>candles[i+1].high&&c.high>candles[i+2].high)highs.push(c.high)}return {support:lows.filter(v=>v<candles.at(-1).close).sort((a,b)=>b-a)[0]||Math.min(...candles.slice(-30).map(c=>c.low)),resistance:highs.filter(v=>v>candles.at(-1).close).sort((a,b)=>a-b)[0]||Math.max(...candles.slice(-30).map(c=>c.high))}}
+async function loadPair(symbol){selected=symbol;$('pairTitle').textContent=symbol;initChart();$('signal').textContent='جارٍ التحليل...';try{const interval=$('interval').value;const raw=await api(`/api/v3/klines?symbol=${symbol}&interval=${interval}&limit=160`);const candles=raw.map(k=>({time:k[0]/1000,open:+k[1],high:+k[2],low:+k[3],close:+k[4]}));candleSeries.setData(candles);chart.timeScale().fitContent();levels.forEach(l=>candleSeries.removePriceLine(l));levels=[];const lv=clusterLevels(candles),last=candles.at(-1).close; $('support').textContent=fmt(lv.support);$('resistance').textContent=fmt(lv.resistance);$('priceNow').textContent=fmt(last);levels.push(candleSeries.createPriceLine({price:lv.support,color:'#42d6a4',lineWidth:2,lineStyle:2,axisLabelVisible:true,title:'Support'}));levels.push(candleSeries.createPriceLine({price:lv.resistance,color:'#ff7188',lineWidth:2,lineStyle:2,axisLabelVisible:true,title:'Resistance'}));const dist=(last-lv.support)/last*100;$('signal').textContent=dist<1.2?'قريب من الدعم — راقب التفاعل':last>lv.resistance*.995?'قرب/اختبار المقاومة':'بين المستويين — انتظار';}catch(e){$('signal').textContent='تعذر تحميل الشارت';console.error(e)}}
+async function scan(){if(!markets.length)return;const candidates=markets.slice(0,90);const alpha=[],whales=[];let index=0;async function worker(){while(index<candidates.length){const m=candidates[index++];try{const k=await api(`/api/v3/klines?symbol=${m.symbol}&interval=1h&limit=22`);if(k.length<21)continue;const vols=k.slice(0,-1).map(x=>+x[5]);const avg=vols.reduce((a,b)=>a+b,0)/vols.length;const last=k.at(-1),volume=+last[5],ratio=avg?volume/avg:0,change=(+last[4]/+last[1]-1)*100,quote=+last[7];if(ratio>=1.8&&quote>50000)alpha.push({symbol:m.symbol,volume,avg,ratio,change,quote});if(ratio>=2.3&&quote>150000)whales.push({symbol:m.symbol,ratio,change,quote,score:Math.min(99,Math.round(ratio*16+Math.min(20,Math.abs(change)*2)))})}catch(e){}}}
+await Promise.all([worker(),worker(),worker(),worker()]);alpha.sort((a,b)=>b.ratio-a.ratio);whales.sort((a,b)=>b.score-a.score);$('alphaRows').innerHTML=alpha.slice(0,25).map(x=>`<tr><td class="font-semibold">${x.symbol}</td><td>${fmt(x.volume)}</td><td>${fmt(x.avg)}</td><td class="gold">${x.ratio.toFixed(2)}x</td><td class="${x.change>=0?'positive':'negative'}">${pct(x.change)}</td></tr>`).join('')||'<tr><td colspan="5">لا توجد حالات تستوفي شروط الرصد حالياً</td></tr>';$('whaleRows').innerHTML=whales.slice(0,25).map(x=>`<tr><td class="font-semibold">${x.symbol}</td><td><span class="pill">${x.score}/99</span></td><td class="gold">${x.ratio.toFixed(2)}x</td><td class="${x.change>=0?'positive':'negative'}">${pct(x.change)}</td><td>${x.change>1?'نشاط شراء سعري محتمل':x.change< -1?'حجم مرتفع مع ضغط بيع':'نشاط مرتفع دون اتجاه واضح'}</td></tr>`).join('')||'<tr><td colspan="5">لا توجد حالات تستوفي شروط الرصد حالياً</td></tr>'}
+$('startBtn').onclick=()=>{$('landing').classList.add('hidden-page');$('dashboard').classList.remove('hidden-page');$('dashboard').classList.add('fade');loadMarkets().then(()=>{loadPair(selected);scan()});};
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.tab-content').forEach(x=>x.classList.toggle('hidden-page',x.id!==b.dataset.tab));if(b.dataset.tab!=='spot')scan()});
+$('coinSearch').addEventListener('input',renderMarkets);$('interval').onchange=()=>loadPair(selected);$('refreshBtn').onclick=async()=>{await loadMarkets();await loadPair(selected);await scan()};
+</script></body></html>
